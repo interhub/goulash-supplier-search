@@ -78,6 +78,10 @@
           <li data-stage="done">Оценка и сравнение</li>
         </ol>
         <p class="muted">Обычно это занимает 2-3 минуты. Страницу можно не обновлять и даже закрыть: поиск появится в списке готовых.</p>
+        <div class="skeletons" aria-hidden="true">
+          <div class="skeleton"><i class="dot"></i><div class="lines"><i style="width:42%"></i><i style="width:78%"></i><i style="width:64%"></i></div></div>
+          <div class="skeleton"><i class="dot"></i><div class="lines"><i style="width:36%"></i><i style="width:70%"></i><i style="width:55%"></i></div></div>
+        </div>
         <details class="log-box">
           <summary>Подробный ход поиска</summary>
           <pre class="log" id="log"></pre>
@@ -98,9 +102,9 @@
       </div>
 
       <div class="toolbar">
-        <div class="seg" role="tablist" aria-label="Вид">
-          <button type="button" role="tab" aria-selected="true" data-view="cards">Карточки</button>
-          <button type="button" role="tab" aria-selected="false" data-view="table">Таблица</button>
+        <div class="seg" role="group" aria-label="Вид списка">
+          <button type="button" aria-pressed="true" data-view="cards">Карточки</button>
+          <button type="button" aria-pressed="false" data-view="table">Таблица</button>
         </div>
         <label class="select">
           <span>Сортировка</span>
@@ -132,7 +136,7 @@
       <div id="cards" class="cards"></div>
       <div id="table-wrap" class="table-scroll" hidden></div>
       <div class="empty" id="empty" hidden>
-        <img src="/static/img/empty-320.webp" width="160" height="160" alt="">
+        <img src="/static/img/empty-320.webp" width="160" height="160" alt="" loading="lazy">
         <p id="empty-text">Под эти фильтры никто не подходит. Снимите часть галочек.</p>
       </div>
     </section>
@@ -190,24 +194,6 @@
       <a href="https://github.com/interhub/goulash-supplier-search" target="_blank" rel="noopener">Код на GitHub</a>
     </div>
   </footer>
-
-  <dialog class="modal" id="letter-modal">
-    <form method="dialog" class="modal-inner">
-      <div class="modal-head">
-        <h2>Черновик первого письма</h2>
-        <button class="icon-btn" value="close" aria-label="Закрыть">×</button>
-      </div>
-      <div class="modal-intro">
-        <img src="/static/img/letter-320.webp" width="120" height="94" alt="">
-        <p class="muted">Подставьте своё имя и объём. Вопросы, на которые сайт уже ответил, превращены в уточнения.</p>
-      </div>
-      <textarea id="letter-text" rows="16"></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="letter-copy">Скопировать</button>
-        <a class="btn btn-ghost btn-sm" id="letter-mail" href="#">Открыть в почте</a>
-      </div>
-    </form>
-  </dialog>
 
   <script src="/static/app.js"></script>
 </body>

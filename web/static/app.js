@@ -252,7 +252,7 @@ function factHtml(r, key, label) {
 }
 
 function regionFact(r) {
-  const where = [r.city, r.regions].filter(Boolean).join(". ");
+  const where = r.regions && r.city && r.regions.includes(r.city) ? r.regions : [r.city, r.regions].filter(Boolean).join(". ");
   const quote = r.region_quote ? `<details><summary>Цитата с сайта</summary><blockquote>${esc(r.region_quote)}</blockquote></details>` : "";
   return `<div class="fact${r.region_fit === "unknown" ? " is-empty" : ""}"><span class="label">Регион работы</span>
     <span class="value">${esc(REGION[r.region_fit] || "")}${where ? ": " + esc(where) : ""}</span>${quote}</div>`;
@@ -285,10 +285,11 @@ function cardHtml(r, rank) {
         <div class="status-seg" role="group" aria-label="Статус">${statusBtns}</div>
         <textarea placeholder="Заметка: о чём договорились, кому звонил, что уточнить" maxlength="2000" aria-label="Заметка">${esc(n.note)}</textarea>
         <div class="note-row">
-          <button type="button" class="btn btn-ghost btn-sm" data-letter>Черновик письма</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-letter aria-expanded="false">Черновик письма</button>
           <span class="saved" hidden>Сохранено</span>
         </div>
       </div>
+      <div class="letter" hidden></div>
     </div>
   </article>`;
 }
@@ -343,7 +344,8 @@ function onCardsClick(ev) {
     saveNote(card, { status, note: $("textarea", card).value });
     return;
   }
-  if (ev.target.closest("[data-letter]")) openLetter(state.rows.find((r) => r.id === card.dataset.id));
+  if (ev.target.closest("[data-letter]")) toggleLetter(card);
+  if (ev.target.closest("[data-copy]")) copyLetter(card);
 }
 
 function onCardsBlur(ev) {
@@ -377,23 +379,38 @@ ${asks.map((a, i) => `${i + 1}. ${a}`).join("\n")}
 [имя, должность, телефон]`;
 }
 
-function openLetter(r) {
-  const text = letterText(r);
-  $("#letter-text").value = text;
-  const [subjectLine, ...rest] = text.split("\n");
-  const subject = subjectLine.replace(/^Тема: /, "");
-  const to = r.emails[0] ? r.emails[0].value : "";
-  $("#letter-mail").href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(rest.join("\n").trim())}`;
-  $("#letter-mail").hidden = !to;
-  $("#letter-modal").showModal();
+function toggleLetter(card) {
+  const box = $(".letter", card);
+  const btn = $("[data-letter]", card);
+  const opening = box.hidden;
+  if (opening && !box.innerHTML) {
+    const r = state.rows.find((x) => x.id === card.dataset.id);
+    const text = letterText(r);
+    const [subjectLine, ...rest] = text.split("\n");
+    const subject = subjectLine.replace(/^Тема: /, "");
+    const to = r.emails[0] ? r.emails[0].value : "";
+    const mail = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(rest.join("\n").trim())}`;
+    box.innerHTML = `<div class="letter-intro"><img src="/static/img/letter-320.webp" width="96" height="75" alt="">
+      <p class="muted">Подставьте своё имя и объём. Вопросы, на которые сайт уже ответил, превращены в уточнения.</p></div>
+      <textarea aria-label="Текст письма">${esc(text)}</textarea>
+      <div class="letter-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-copy>Скопировать</button>
+        ${to ? `<a class="btn btn-ghost btn-sm" href="${esc(mail)}">Открыть в почте</a>` : ""}
+      </div>`;
+  }
+  box.hidden = !opening;
+  btn.setAttribute("aria-expanded", String(opening));
+  btn.textContent = opening ? "Скрыть письмо" : "Черновик письма";
+  if (opening) $("textarea", box).focus({ preventScroll: true });
 }
 
-async function copyLetter() {
-  const btn = $("#letter-copy");
+async function copyLetter(card) {
+  const area = $(".letter textarea", card);
+  const btn = $("[data-copy]", card);
   try {
-    await navigator.clipboard.writeText($("#letter-text").value);
+    await navigator.clipboard.writeText(area.value);
   } catch {
-    $("#letter-text").select();
+    area.select();
     document.execCommand("copy");
   }
   btn.textContent = "Скопировано";
@@ -412,7 +429,7 @@ function init() {
   }));
   $$(".seg [data-view]").forEach((b) => b.addEventListener("click", () => {
     state.view = b.dataset.view;
-    $$(".seg [data-view]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    $$(".seg [data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     renderView();
   }));
   $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; renderView(); });
@@ -436,7 +453,6 @@ function init() {
     e.preventDefault();
     openJob(a.dataset.job, true);
   });
-  $("#letter-copy").addEventListener("click", copyLetter);
 
   loadStatus();
   loadHistory();
