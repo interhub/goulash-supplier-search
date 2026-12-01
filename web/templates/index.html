@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Поиск поставщиков еды для ресторана</title>
+  <meta name="description" content="Находит поставщиков продуктов и упаковки по категории и городу, собирает контакты, цены, минимальный заказ и доставку с их сайтов и подсказывает, кому звонить первым.">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="wordmark" href="/">Поставщик<span>.поиск</span></a>
+      <span class="runs-left" data-runs-left></span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">Для закупщика ресторана или сети доставки</p>
+        <h1>Найдите поставщика продуктов за пару минут</h1>
+        <p class="lead">Напишите, что нужно купить и куда везти. Сервис найдёт поставщиков в интернете, откроет их сайты, соберёт контакты, цены, минимальный заказ и доставку, проверит каждый телефон и почту по тексту сайта и подскажет, кому звонить первым.</p>
+
+        <form class="search card" id="search-form" novalidate>
+          <label class="field">
+            <span>Что ищете</span>
+            <input id="category" name="category" list="category-list" maxlength="80" autocomplete="off"
+                   placeholder="Например, сыр моцарелла" required>
+          </label>
+          <label class="field field-region">
+            <span>Город или регион</span>
+            <input id="region" name="region" list="region-list" maxlength="60" autocomplete="off"
+                   placeholder="Например, Москва" required>
+          </label>
+          <button class="btn btn-primary" type="submit" id="search-btn">Найти поставщиков</button>
+          <div class="examples">
+            <span class="muted">Примеры:</span>
+            <button type="button" class="chip-btn" data-example="Сыр моцарелла|Москва">Моцарелла, Москва</button>
+            <button type="button" class="chip-btn" data-example="Одноразовая упаковка для доставки|Казань">Упаковка для доставки, Казань</button>
+            <button type="button" class="chip-btn" data-example="Мука пшеничная|Калининград">Мука, Калининград</button>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+        <datalist id="category-list">
+          <option value="Сыр моцарелла"><option value="Мука пшеничная"><option value="Одноразовая упаковка для доставки">
+          <option value="Куриное филе охлаждённое"><option value="Овощи свежие"><option value="Рыба и морепродукты">
+          <option value="Кофе в зёрнах"><option value="Растительное масло фритюрное"><option value="Соусы для HoReCa">
+        </datalist>
+        <datalist id="region-list">
+          <option value="Москва"><option value="Санкт-Петербург"><option value="Казань"><option value="Калининград">
+          <option value="Екатеринбург"><option value="Новосибирск"><option value="Краснодар"><option value="Нижний Новгород">
+        </datalist>
+      </div>
+      <img class="hero-img" src="/static/img/hero-960.webp"
+           srcset="/static/img/hero-480.webp 480w, /static/img/hero-960.webp 960w"
+           sizes="(min-width: 960px) 480px, 100vw" width="960" height="864"
+           alt="Ящик овощей, сыр, мешок муки и упаковка для доставки под лупой, рядом метка на карте и список с галочками">
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="block" id="progress" hidden aria-live="polite">
+      <div class="card progress">
+        <div class="progress-head">
+          <span class="spinner" aria-hidden="true"></span>
+          <h2 id="progress-title">Ищу поставщиков</h2>
+          <span class="muted timer" id="timer"></span>
+        </div>
+        <ol class="stages" id="stages">
+          <li data-stage="search">Поиск в интернете</li>
+          <li data-stage="fetch">Скачивание сайтов</li>
+          <li data-stage="read">Чтение и проверка фактов</li>
+          <li data-stage="done">Оценка и сравнение</li>
+        </ol>
+        <p class="muted">Обычно это занимает 2-3 минуты. Страницу можно не обновлять и даже закрыть: поиск появится в списке готовых.</p>
+        <details class="log-box">
+          <summary>Подробный ход поиска</summary>
+          <pre class="log" id="log"></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="block" id="results" hidden>
+      <div class="results-head">
+        <div>
+          <h2 class="section-title" id="results-title"></h2>
+          <p class="muted" id="results-sub"></p>
+        </div>
+        <div class="export">
+          <a class="btn btn-ghost btn-sm" id="export-xlsx" href="#">Скачать Excel</a>
+          <a class="btn btn-ghost btn-sm" id="export-csv" href="#">Скачать CSV</a>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg" role="tablist" aria-label="Вид">
+          <button type="button" role="tab" aria-selected="true" data-view="cards">Карточки</button>
+          <button type="button" role="tab" aria-selected="false" data-view="table">Таблица</button>
+        </div>
+        <label class="select">
+          <span>Сортировка</span>
+          <select id="sort">
+            <option value="score">По оценке</option>
+            <option value="name">По названию</option>
+            <option value="status">По статусу</option>
+          </select>
+        </label>
+        <label class="select">
+          <span>Статус</span>
+          <select id="status-filter">
+            <option value="">Все</option>
+            <option value="new">Новый</option>
+            <option value="contacted">Написал</option>
+            <option value="interested">Интересен</option>
+            <option value="rejected">Отказ</option>
+          </select>
+        </label>
+        <div class="checks">
+          <label><input type="checkbox" data-filter="region"> Работает в регионе</label>
+          <label><input type="checkbox" data-filter="phone"> Есть телефон</label>
+          <label><input type="checkbox" data-filter="price"> Есть цена</label>
+          <label><input type="checkbox" data-filter="min_order"> Есть мин. заказ</label>
+          <label><input type="checkbox" data-filter="certificates"> Есть документы</label>
+        </div>
+      </div>
+
+      <div id="cards" class="cards"></div>
+      <div id="table-wrap" class="table-scroll" hidden></div>
+      <div class="empty" id="empty" hidden>
+        <img src="/static/img/empty-320.webp" width="160" height="160" alt="">
+        <p id="empty-text">Под эти фильтры никто не подходит. Снимите часть галочек.</p>
+      </div>
+    </section>
+
+    <section class="block" id="history-block" hidden aria-labelledby="history-title">
+      <h2 class="section-title" id="history-title">Готовые поиски</h2>
+      <p class="muted section-lead">Открываются сразу и не тратят лимит. Повторный поиск того же товара в том же городе тоже берётся отсюда.</p>
+      <ul class="history" id="history"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="how-title">
+      <h2 class="section-title" id="how-title">Как это работает</h2>
+      <ol class="steps">
+        <li><span class="step-no">1</span><h3>Поиск</h3>
+          <p>Модель GPT-5.5 ищет в интернете поставщиков товара в вашем городе: сайты производителей и оптовиков, отраслевые каталоги. Маркетплейсы и розница отсекаются.</p></li>
+        <li><span class="step-no">2</span><h3>Сбор с сайтов</h3>
+          <p>Сервис сам открывает сайт каждого поставщика: страницу товара, главную, контакты, доставку, условия для оптовиков.</p></li>
+        <li><span class="step-no">3</span><h3>Проверка</h3>
+          <p>Модель заполняет карточку, а код сверяет каждый телефон, почту и цитату с текстом сайта. Чего на сайте нет, то в карточку не попадает.</p></li>
+        <li><span class="step-no">4</span><h3>Решение</h3>
+          <p>Оценка от 0 до 100 по понятным правилам, объяснение каждого балла, статусы, заметки, черновик письма и выгрузка в Excel.</p></li>
+      </ol>
+    </section>
+
+    <section class="block" aria-labelledby="score-title">
+      <h2 class="section-title" id="score-title">Из чего складывается оценка</h2>
+      <div class="score-grid">
+        <table class="grid-table">
+          <thead><tr><th>Что проверяем</th><th>Баллы</th></tr></thead>
+          <tbody>
+            <tr><td>Продаёт именно этот товар (похожий товар той же группы - 15)</td><td class="num">30</td></tr>
+            <tr><td>Находится в вашем регионе (возит туда - 16, не сказано - 6)</td><td class="num">20</td></tr>
+            <tr><td>Производитель, дистрибьютор или оптовая компания</td><td class="num">10</td></tr>
+            <tr><td>Телефон найден на сайте</td><td class="num">10</td></tr>
+            <tr><td>Почта найдена на сайте</td><td class="num">5</td></tr>
+            <tr><td>Цена на сайте</td><td class="num">8</td></tr>
+            <tr><td>Минимальный заказ</td><td class="num">6</td></tr>
+            <tr><td>Условия доставки</td><td class="num">6</td></tr>
+            <tr><td>Сертификаты, декларации, Меркурий, Честный знак</td><td class="num">5</td></tr>
+          </tbody>
+        </table>
+        <div class="score-note">
+          <p><b>Связаться первым</b> - три лучших поставщика с оценкой от 60.</p>
+          <p><b>Запасной вариант</b> - оценка от 45.</p>
+          <p><b>Проверить вручную</b> - мало данных на сайте или сайт не открылся.</p>
+          <p class="muted">Правила одинаковые для всех и не зависят от мнения модели: модель только читает сайт, баллы считает код.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Прототип для тестового задания Goulash.tech. Данные собираются из открытых источников в момент поиска.</span>
+      <a href="https://github.com/interhub/goulash-supplier-search" target="_blank" rel="noopener">Код на GitHub</a>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="letter-modal">
+    <form method="dialog" class="modal-inner">
+      <div class="modal-head">
+        <h2>Черновик первого письма</h2>
+        <button class="icon-btn" value="close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-intro">
+        <img src="/static/img/letter-320.webp" width="120" height="94" alt="">
+        <p class="muted">Подставьте своё имя и объём. Вопросы, на которые сайт уже ответил, превращены в уточнения.</p>
+      </div>
+      <textarea id="letter-text" rows="16"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="letter-copy">Скопировать</button>
+        <a class="btn btn-ghost btn-sm" id="letter-mail" href="#">Открыть в почте</a>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
