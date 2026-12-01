@@ -10,7 +10,7 @@ const REGION = { local: "В нужном регионе", delivers: "Возит 
   other_region: "Другой регион" };
 const STATUS = { new: "Новый", contacted: "Написал", interested: "Интересен", rejected: "Отказ" };
 const STATUS_ORDER = { interested: 0, contacted: 1, new: 2, rejected: 3 };
-const FACTS = [["min_order", "Мин. заказ", "box"], ["price", "Цена", "tag"], ["delivery", "Доставка", "truck"], ["certificates", "Документы", "doc"]];
+const FACTS = [["min_order", "Минимальный заказ"], ["price", "Цена"], ["delivery", "Доставка"], ["certificates", "Документы"]];
 
 const state = { jobId: null, category: "", region: "", rows: [], notes: {}, view: "cards", sort: "score",
   status: "", filters: new Set(), pollTimer: null, clockTimer: null, startedAt: 0 };
@@ -55,9 +55,9 @@ async function loadStatus() {
   try {
     const s = await api("/api/status");
     const left = Math.max(0, s.runs_limit - s.runs_used);
-    const pill = $("[data-runs-left]");
-    pill.textContent = `${left} из ${s.runs_limit} новых поисков`;
-    pill.hidden = false;
+    const el = $("[data-runs-left]");
+    el.textContent = `Новых поисков осталось: ${left} из ${s.runs_limit}`;
+    el.hidden = false;
   } catch { /* the counter is optional */ }
 }
 
@@ -66,15 +66,13 @@ async function loadHistory() {
     const items = await api("/api/history");
     $("#history-block").hidden = !items.length;
     $("#history").innerHTML = items.map((h) => `
-      <li><a href="?job=${esc(h.id)}" data-job="${esc(h.id)}">
-        <span class="h-title">${esc(h.category)}</span>
-        <span class="h-meta">
-          <span>${icon("pin")}${esc(h.region)}</span>
-          <span>${h.count} ${plural(h.count, "поставщик", "поставщика", "поставщиков")}</span>
-          <span>${h.first} звонить первыми</span>
-        </span>
-        <span class="h-arrow">${icon("arrow")}</span>
-      </a></li>`).join("");
+      <tr data-job="${esc(h.id)}">
+        <td><a href="?job=${esc(h.id)}">${esc(h.category)}</a></td>
+        <td>${esc(h.region)}</td>
+        <td class="num mono">${h.count}</td>
+        <td class="num mono">${h.first}</td>
+        <td class="dim">${new Date(h.created * 1000).toLocaleDateString("ru-RU")}</td>
+      </tr>`).join("");
   } catch { /* history is optional */ }
 }
 
@@ -215,7 +213,7 @@ function renderResults() {
   const first = rows.filter((r) => r.verdict === "first").length;
   $("#results-title").textContent = `${state.category}, ${state.region}`;
   $("#results-sub").textContent = rows.length
-    ? `${rows.length} ${plural(rows.length, "поставщик", "поставщика", "поставщиков")}, звонить первыми: ${first}. Каждый контакт и факт сверен с текстом сайта, у каждого есть цитата и ссылка на страницу.`
+    ? `${rows.length} ${plural(rows.length, "поставщик", "поставщика", "поставщиков")}, звонить первыми: ${first}. Галочка у контакта значит, что он найден на сайте поставщика.`
     : "Поставщиков не нашлось. Попробуйте назвать товар иначе или взять регион шире.";
   $("#export-xlsx").href = `/api/jobs/${state.jobId}/export.xlsx`;
   $("#export-csv").href = `/api/jobs/${state.jobId}/export.csv`;
@@ -227,7 +225,7 @@ function renderView() {
   const ranks = new Map([...state.rows].sort((a, b) => b.score - a.score).map((r, i) => [r.id, i + 1]));
   const nothing = !state.rows.length;
   $("#empty").hidden = rows.length > 0 && !nothing;
-  $("#empty-text").textContent = nothing ? "По этому запросу поставщиков не нашлось."
+  $("#empty").textContent = nothing ? "По этому запросу поставщиков не нашлось."
     : "Под эти фильтры никто не подходит. Снимите часть фильтров.";
   $("#cards").hidden = state.view !== "cards";
   $("#table-wrap").hidden = state.view !== "table";
@@ -239,24 +237,25 @@ function telHref(v) {
   return `tel:${v.replace(/[^\d+]/g, "")}`;
 }
 
-function actionsHtml(r) {
+function contactsHtml(r) {
   if (!r.site_ok) {
-    return `<div class="site-error">${icon("alert")}<span>Данные с сайта не получены: ${esc(r.site_error)}. Контакты и условия посмотрите на сайте вручную.</span></div>
-      <div class="actions"><a class="act" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener nofollow">${icon("globe")}${esc(siteLabel(r.url))}${icon("external")}</a></div>`;
+    return `<p class="site-error">Данные с сайта не получены: ${esc(r.site_error)}. Контакты и условия посмотрите на сайте вручную:
+      <a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener nofollow">${esc(siteLabel(r.url))}</a>.</p>`;
   }
-  const verified = icon("check", "ok");
-  const phones = r.phones.map((p) => `<a class="act" href="${esc(telHref(p.value))}" title="Найден на ${esc(p.url)}">${icon("phone")}${esc(p.value)}${verified}</a>`);
-  const emails = r.emails.map((e) => `<a class="act" href="mailto:${esc(e.value)}" title="Найдена на ${esc(e.url)}">${icon("mail")}${esc(e.value)}${verified}</a>`);
+  const ok = icon("check", "ok");
+  const phones = r.phones.map((p) => `<a href="${esc(telHref(p.value))}" title="Найден на ${esc(p.url)}">${icon("phone")}${esc(p.value)}${ok}</a>`);
+  const emails = r.emails.map((e) => `<a href="mailto:${esc(e.value)}" title="Найдена на ${esc(e.url)}">${icon("mail")}${esc(e.value)}${ok}</a>`);
   const none = [];
   if (!phones.length) none.push("телефона");
   if (!emails.length) none.push("почты");
-  return `<div class="actions">${phones.join("")}${emails.join("")}</div>${none.length ? `<p class="muted">На сайте нет ${none.join(" и ")}.</p>` : ""}`;
+  return `<div class="contacts">${phones.join("")}${emails.join("")}${none.length ? `<span class="none">На сайте нет ${none.join(" и ")}</span>` : ""}</div>`;
 }
 
-function factHtml(r, [key, label, ic]) {
-  const f = r.facts[key];
-  const value = f ? esc(f.value) : (r.site_ok ? "Нет на сайте" : "Не проверено");
-  return `<div class="fact${f ? "" : " is-empty"}"><span class="label">${icon(ic)}${label}</span><span class="value" ${f ? `title="${esc(f.value)}"` : ""}>${value}</span></div>`;
+function factsHtml(r) {
+  return `<dl class="facts">${FACTS.map(([key, label]) => {
+    const f = r.facts[key];
+    return `<div class="fact${f ? "" : " is-empty"}"><dt>${label}</dt><dd>${f ? esc(f.value) : "нет на сайте"}</dd></div>`;
+  }).join("")}</dl>`;
 }
 
 function evidenceHtml(r) {
@@ -264,12 +263,12 @@ function evidenceHtml(r) {
   for (const [key, label] of FACTS) {
     const f = r.facts[key];
     if (f) items.push(`<div class="ev"><span class="ev-label">${label}</span><q>${esc(f.quote)}</q>
-      <a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener nofollow">${esc(siteLabel(f.url))}${icon("external")}</a></div>`);
+      <a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener nofollow">${esc(siteLabel(f.url))}</a></div>`);
   }
   const where = r.regions && r.city && r.regions.includes(r.city) ? r.regions : [r.city, r.regions].filter(Boolean).join(". ");
-  items.push(`<div class="ev"><span class="ev-label">Регион: ${esc(REGION[r.region_fit] || "")}</span>${where ? `<span>${esc(where)}</span>` : ""}${r.region_quote ? `<q>${esc(r.region_quote)}</q>` : ""}</div>`);
-  if (r.products) items.push(`<div class="ev"><span class="ev-label">Что поставляет</span><span>${esc(r.products)}</span></div>`);
-  items.push(`<div class="ev"><span class="ev-label">Почему попал в поиск</span><span>${esc(r.found_reason)}</span></div>`);
+  items.push(`<div class="ev"><span class="ev-label">Регион: ${esc((REGION[r.region_fit] || "").toLowerCase())}</span>${esc(where)}${r.region_quote ? ` <q>${esc(r.region_quote)}</q>` : ""}</div>`);
+  if (r.products) items.push(`<div class="ev"><span class="ev-label">Что поставляет</span>${esc(r.products)}</div>`);
+  items.push(`<div class="ev"><span class="ev-label">Почему попал в поиск</span>${esc(r.found_reason)}</div>`);
   return items.join("");
 }
 
@@ -277,36 +276,35 @@ function cardHtml(r, rank) {
   const n = noteOf(r.id);
   const reasons = r.reasons.map((x) => `<li class="${x.ok ? "plus" : "minus"}"><span class="pts">${x.ok ? "+" + x.points : "0"}</span><span>${esc(x.text)}</span></li>`).join("");
   const statusBtns = Object.entries(STATUS).map(([k, v]) => `<button type="button" data-status="${k}" aria-pressed="${n.status === k}">${v}</button>`).join("");
-  const site = r.site_ok ? `<a href="${esc(safeUrl(r.site))}" target="_blank" rel="noopener nofollow">${icon("globe")}${esc(siteLabel(r.site))}</a>` : "";
-  const meta = [TYPE[r.supplier_type], r.city].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+  const meta = [TYPE[r.supplier_type], r.city].filter(Boolean).map(esc);
+  if (r.site_ok) meta.push(`<a href="${esc(safeUrl(r.site))}" target="_blank" rel="noopener nofollow">${esc(siteLabel(r.site))}</a>`);
   return `
-  <article class="panel supplier${n.status === "rejected" ? " is-rejected" : ""}" data-id="${esc(r.id)}">
-    <div class="s-head">
-      <span class="score-badge ${r.verdict}" title="Оценка из 100">${r.score}</span>
+  <li class="row supplier${n.status === "rejected" ? " is-rejected" : ""}" data-id="${esc(r.id)}">
+    <div class="score ${r.verdict}" title="Оценка из 100">${r.score}<small>${rank} место</small></div>
+    <div class="r-main">
       <div>
-        <div class="s-name"><span class="s-rank">#${rank}</span><h3>${esc(r.name)}</h3></div>
-        <div class="s-meta">${meta}${site}</div>
+        <div class="r-head"><h3>${esc(r.name)}</h3><span class="verdict ${r.verdict}">${VERDICT[r.verdict]}</span></div>
+        <p class="r-meta">${meta.join(" · ")}</p>
       </div>
-      <span class="verdict ${r.verdict}">${VERDICT[r.verdict]}</span>
-    </div>
-    ${r.summary ? `<p class="s-summary">${esc(r.summary)}</p>` : ""}
-    ${actionsHtml(r)}
-    ${r.site_ok ? `<div class="facts">${FACTS.map((f) => factHtml(r, f)).join("")}</div>` : ""}
-    <details class="details">
-      <summary>Цитаты с сайта и расчёт оценки ${r.score} из 100${icon("chevron")}</summary>
-      <div class="details-body">
-        <div class="evidence">${evidenceHtml(r)}</div>
-        <div><p class="why-head">Баллы</p><ul class="why">${reasons}</ul></div>
+      ${r.summary ? `<p class="r-summary">${esc(r.summary)}</p>` : ""}
+      ${contactsHtml(r)}
+      ${r.site_ok ? factsHtml(r) : ""}
+      <details class="details">
+        <summary>Цитаты с сайта и расчёт оценки${icon("chevron")}</summary>
+        <div class="details-body">
+          <div class="evidence">${evidenceHtml(r)}</div>
+          <ul class="why">${reasons}</ul>
+        </div>
+      </details>
+      <div class="r-foot">
+        <div class="status-seg" role="group" aria-label="Статус">${statusBtns}</div>
+        <input class="note-input" type="text" maxlength="2000" placeholder="Заметка" aria-label="Заметка" value="${esc(n.note)}">
+        <button type="button" class="btn btn-quiet btn-sm" data-letter aria-expanded="false">Черновик письма</button>
+        <span class="saved" hidden>${icon("check")}сохранено</span>
       </div>
-    </details>
-    <div class="s-foot">
-      <div class="status-seg" role="group" aria-label="Статус">${statusBtns}</div>
-      <input class="note-input" type="text" maxlength="2000" placeholder="Заметка: о чём договорились, что уточнить" aria-label="Заметка" value="${esc(n.note)}">
-      <button type="button" class="btn btn-secondary btn-sm" data-letter aria-expanded="false">${icon("send")}Черновик письма</button>
-      <span class="saved" hidden>${icon("check")}Сохранено</span>
+      <div class="letter" hidden></div>
     </div>
-    <div class="letter" hidden></div>
-  </article>`;
+  </li>`;
 }
 
 function factCell(r, key) {
@@ -322,8 +320,8 @@ function tableHtml(rows, ranks) {
   const body = rows.map((r) => {
     const n = noteOf(r.id);
     return `<tr>
-    <td class="num"><span class="score-badge ${r.verdict}">${r.score}</span></td>
-    <td class="wide t-name"><b>${ranks.get(r.id)}. ${esc(r.name)}</b><a href="${esc(safeUrl(r.site))}" target="_blank" rel="noopener nofollow">${esc(siteLabel(r.site))}</a></td>
+    <td class="num mono">${r.score}</td>
+    <td class="wide"><b>${ranks.get(r.id)}. ${esc(r.name)}</b><br><a href="${esc(safeUrl(r.site))}" target="_blank" rel="noopener nofollow">${esc(siteLabel(r.site))}</a></td>
     <td><span class="verdict ${r.verdict}">${VERDICT[r.verdict]}</span></td>
     <td>${esc(REGION[r.region_fit] || "")}${r.city ? `<br><span class="dim">${esc(r.city)}</span>` : ""}</td>
     <td class="mono">${r.phones.map((p) => `<a href="${esc(telHref(p.value))}">${esc(p.value)}</a>`).join("<br>") || "<span class=dim>-</span>"}</td>
@@ -413,13 +411,13 @@ function toggleLetter(card) {
     box.innerHTML = `<p class="muted">Подставьте своё имя и объём. Вопросы, на которые сайт уже ответил, превращены в уточнения.</p>
       <textarea aria-label="Текст письма">${esc(text)}</textarea>
       <div class="letter-actions">
-        <button type="button" class="btn btn-primary btn-sm" data-copy>${icon("copy")}<span>Скопировать</span></button>
-        ${to ? `<a class="btn btn-secondary btn-sm" href="${esc(mail)}">${icon("mail")}Открыть в почте</a>` : ""}
+        <button type="button" class="btn btn-primary btn-sm" data-copy><span>Скопировать</span></button>
+        ${to ? `<a class="btn btn-quiet btn-sm" href="${esc(mail)}">Открыть в почте</a>` : ""}
       </div>`;
   }
   box.hidden = !opening;
   btn.setAttribute("aria-expanded", String(opening));
-  btn.lastChild.textContent = opening ? "Скрыть письмо" : "Черновик письма";
+  btn.textContent = opening ? "Скрыть письмо" : "Черновик письма";
   if (opening) $("textarea", box).focus({ preventScroll: true });
 }
 
@@ -451,10 +449,8 @@ function init() {
     $$(".seg [data-view]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     renderView();
   }));
-  $$("[data-filter]").forEach((b) => b.addEventListener("click", () => {
-    const on = b.getAttribute("aria-pressed") !== "true";
-    b.setAttribute("aria-pressed", String(on));
-    on ? state.filters.add(b.dataset.filter) : state.filters.delete(b.dataset.filter);
+  $$("[data-filter]").forEach((c) => c.addEventListener("change", () => {
+    c.checked ? state.filters.add(c.dataset.filter) : state.filters.delete(c.dataset.filter);
     renderView();
   }));
   $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; renderView(); });
@@ -472,10 +468,10 @@ function init() {
     if (e.key === "Enter" && e.target.classList.contains("note-input")) e.target.blur();
   });
   $("#history").addEventListener("click", (e) => {
-    const a = e.target.closest("[data-job]");
-    if (!a) return;
+    const tr = e.target.closest("[data-job]");
+    if (!tr) return;
     e.preventDefault();
-    openJob(a.dataset.job, true);
+    openJob(tr.dataset.job, true);
   });
 
   loadStatus();
