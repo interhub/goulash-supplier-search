@@ -3,49 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Поиск поставщиков еды для ресторана</title>
-  <meta name="description" content="Находит поставщиков продуктов и упаковки по категории и городу, собирает контакты, цены, минимальный заказ и доставку с их сайтов и подсказывает, кому звонить первым.">
+  <title>Поставщик: поиск поставщиков еды для ресторана</title>
+  <meta name="description" content="Находит поставщиков продуктов и упаковки по товару и городу, проверяет контакты и условия по их сайтам и подсказывает, кому звонить первым.">
+  <meta name="theme-color" content="#0c0f16">
   <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="wordmark" href="/">Поставщик<span>.поиск</span></a>
-      <span class="runs-left" data-runs-left></span>
-    </div>
-  </header>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    </defs>
+  </svg>
 
-  <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-text">
-        <p class="eyebrow">Для закупщика ресторана или сети доставки</p>
-        <h1>Найдите поставщика продуктов за пару минут</h1>
-        <p class="lead">Напишите, что нужно купить и куда везти. Сервис найдёт поставщиков в интернете и откроет их сайты. Он соберёт контакты и условия поставки, сверит каждый телефон и почту с текстом сайта и подскажет, кому звонить первым.</p>
+  <header class="hero">
+    <nav class="wrap nav" aria-label="Главное">
+      <a class="brand" href="/" aria-label="Поставщик, на главную">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></span>
+        Поставщик
+      </a>
+      <div class="nav-right">
+        <span class="runs-pill mono" data-runs-left hidden></span>
+        <a class="nav-link" href="https://github.com/interhub/goulash-supplier-search" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>Код</span>
+        </a>
+      </div>
+    </nav>
 
-        <form class="search card" id="search-form" novalidate>
-          <label class="field">
-            <span>Что ищете</span>
-            <input id="category" name="category" list="category-list" maxlength="80" autocomplete="off"
-                   placeholder="Сыр моцарелла" required>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Поиск поставщиков для ресторанов и доставки</p>
+        <h1>Поставщики продуктов с проверенными контактами</h1>
+        <p class="lead">Напишите товар и город. За 2-3 минуты сервис найдёт поставщиков в интернете, сверит каждый телефон и условие с текстом их сайтов и подскажет, кому звонить первым.</p>
+
+        <form class="command" id="search-form" novalidate>
+          <label class="command-field">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="sr-only">Что ищете</span>
+            <input id="category" name="category" list="category-list" maxlength="80" autocomplete="off" placeholder="Сыр моцарелла" required>
           </label>
-          <label class="field field-region">
-            <span>Город или регион</span>
-            <input id="region" name="region" list="region-list" maxlength="60" autocomplete="off"
-                   placeholder="Москва" required>
+          <label class="command-field command-region">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+            <span class="sr-only">Город или регион</span>
+            <input id="region" name="region" list="region-list" maxlength="60" autocomplete="off" placeholder="Москва" required>
           </label>
-          <button class="btn btn-primary" type="submit" id="search-btn">Найти поставщиков</button>
-          <div class="examples">
-            <span class="muted">Примеры:</span>
-            <button type="button" class="chip-btn" data-example="Сыр моцарелла|Москва">Моцарелла, Москва</button>
-            <button type="button" class="chip-btn" data-example="Одноразовая упаковка для доставки|Казань">Упаковка для доставки, Казань</button>
-            <button type="button" class="chip-btn" data-example="Мука пшеничная|Калининград">Мука, Калининград</button>
-          </div>
-          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit" id="search-btn">
+            Найти<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
         </form>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <div class="examples">
+          <span>Попробуйте:</span>
+          <button type="button" class="chip-btn" data-example="Сыр моцарелла|Москва">Моцарелла, Москва</button>
+          <button type="button" class="chip-btn" data-example="Одноразовая упаковка для доставки|Казань">Упаковка, Казань</button>
+          <button type="button" class="chip-btn" data-example="Мука пшеничная|Калининград">Мука, Калининград</button>
+        </div>
         <datalist id="category-list">
           <option value="Сыр моцарелла"><option value="Мука пшеничная"><option value="Одноразовая упаковка для доставки">
           <option value="Куриное филе охлаждённое"><option value="Овощи свежие"><option value="Рыба и морепродукты">
@@ -56,48 +90,68 @@
           <option value="Екатеринбург"><option value="Новосибирск"><option value="Краснодар"><option value="Нижний Новгород">
         </datalist>
       </div>
-      <img class="hero-img" src="/static/img/hero-960.webp"
-           srcset="/static/img/hero-480.webp 480w, /static/img/hero-960.webp 960w"
-           sizes="(min-width: 960px) 480px, 100vw" width="960" height="864"
-           alt="Ящик овощей, сыр, мешок муки и упаковка для доставки под лупой, рядом метка на карте и список с галочками">
-    </div>
-  </section>
 
-  <main class="wrap">
-    <section class="block" id="progress" hidden aria-live="polite">
-      <div class="card progress">
+      <div class="preview" aria-hidden="true">
+        <div class="preview-card preview-back"></div>
+        <div class="preview-card">
+          <div class="pv-head">
+            <span class="score-badge first">100</span>
+            <div class="pv-title"><b>Фуд Фреш</b><span>Дистрибьютор · Москва · food-fresh.ru</span></div>
+          </div>
+          <span class="verdict first">Звонить первым</span>
+          <div class="pv-contacts">
+            <span class="pv-chip"><svg class="icon"><use href="#i-phone"/></svg>+7 (499) 110-02-63<svg class="icon ok"><use href="#i-check"/></svg></span>
+            <span class="pv-chip"><svg class="icon"><use href="#i-mail"/></svg>sale@food-fresh.ru<svg class="icon ok"><use href="#i-check"/></svg></span>
+          </div>
+          <div class="pv-facts">
+            <div><span>Мин. заказ</span><b>от 10 000 ₽</b></div>
+            <div><span>Цена</span><b>от 168,75 ₽/шт</b></div>
+            <div><span>Доставка</span><b>на следующий день</b></div>
+            <div><span>Документы</span><b>ФГИС Меркурий</b></div>
+          </div>
+        </div>
+        <div class="preview-note"><svg class="icon"><use href="#i-shield"/></svg>Телефон найден на странице контактов</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap block" id="progress" hidden aria-live="polite">
+      <div class="panel progress">
         <div class="progress-head">
           <span class="spinner" aria-hidden="true"></span>
-          <h2 id="progress-title">Ищу поставщиков</h2>
-          <span class="muted timer" id="timer"></span>
+          <div>
+            <h2 id="progress-title">Ищу поставщиков</h2>
+            <p class="muted">Обычно 2-3 минуты. Страницу можно закрыть: поиск появится в списке готовых.</p>
+          </div>
+          <span class="timer mono" id="timer"></span>
         </div>
         <ol class="stages" id="stages">
-          <li data-stage="search">Поиск в интернете</li>
-          <li data-stage="fetch">Скачивание сайтов</li>
-          <li data-stage="read">Чтение и проверка фактов</li>
-          <li data-stage="done">Оценка и сравнение</li>
+          <li data-stage="search"><svg class="icon"><use href="#i-search"/></svg><span>Поиск в интернете</span></li>
+          <li data-stage="fetch"><svg class="icon"><use href="#i-download"/></svg><span>Скачивание сайтов</span></li>
+          <li data-stage="read"><svg class="icon"><use href="#i-shield"/></svg><span>Проверка фактов</span></li>
+          <li data-stage="done"><svg class="icon"><use href="#i-chart"/></svg><span>Оценка</span></li>
         </ol>
-        <p class="muted">Обычно это занимает 2-3 минуты. Страницу можно не обновлять и даже закрыть: поиск появится в списке готовых.</p>
         <div class="skeletons" aria-hidden="true">
-          <div class="skeleton"><i class="dot"></i><div class="lines"><i style="width:42%"></i><i style="width:78%"></i><i style="width:64%"></i></div></div>
-          <div class="skeleton"><i class="dot"></i><div class="lines"><i style="width:36%"></i><i style="width:70%"></i><i style="width:55%"></i></div></div>
+          <div class="skeleton"><i class="sk-badge"></i><div class="sk-lines"><i style="width:38%"></i><i style="width:72%"></i><i style="width:56%"></i></div></div>
+          <div class="skeleton"><i class="sk-badge"></i><div class="sk-lines"><i style="width:30%"></i><i style="width:64%"></i><i style="width:48%"></i></div></div>
         </div>
         <details class="log-box">
           <summary>Подробный ход поиска</summary>
-          <pre class="log" id="log"></pre>
+          <pre class="log mono" id="log"></pre>
         </details>
       </div>
     </section>
 
-    <section class="block" id="results" hidden>
+    <section class="wrap block" id="results" hidden>
       <div class="results-head">
         <div>
-          <h2 class="section-title" id="results-title"></h2>
-          <p class="muted" id="results-sub"></p>
+          <h2 class="results-title" id="results-title"></h2>
+          <p class="results-sub" id="results-sub"></p>
         </div>
         <div class="export">
-          <a class="btn btn-ghost btn-sm" id="export-xlsx" href="#">Скачать Excel</a>
-          <a class="btn btn-ghost btn-sm" id="export-csv" href="#">Скачать CSV</a>
+          <a class="btn btn-secondary btn-sm" id="export-xlsx" href="#"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Excel</a>
+          <a class="btn btn-secondary btn-sm" id="export-csv" href="#"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>CSV</a>
         </div>
       </div>
 
@@ -106,84 +160,91 @@
           <button type="button" aria-pressed="true" data-view="cards">Карточки</button>
           <button type="button" aria-pressed="false" data-view="table">Таблица</button>
         </div>
-        <label class="select">
-          <span>Сортировка</span>
-          <select id="sort">
-            <option value="score">По оценке</option>
-            <option value="name">По названию</option>
-            <option value="status">По статусу</option>
-          </select>
-        </label>
-        <label class="select">
-          <span>Статус</span>
-          <select id="status-filter">
-            <option value="">Все</option>
-            <option value="new">Новый</option>
-            <option value="contacted">Написал</option>
-            <option value="interested">Интересен</option>
-            <option value="rejected">Отказ</option>
-          </select>
-        </label>
-        <div class="checks">
-          <label><input type="checkbox" data-filter="region"> Работает в регионе</label>
-          <label><input type="checkbox" data-filter="phone"> Есть телефон</label>
-          <label><input type="checkbox" data-filter="price"> Есть цена</label>
-          <label><input type="checkbox" data-filter="min_order"> Есть мин. заказ</label>
-          <label><input type="checkbox" data-filter="certificates"> Есть документы</label>
+        <div class="filters" role="group" aria-label="Фильтры">
+          <button type="button" class="filter" aria-pressed="false" data-filter="region">В регионе</button>
+          <button type="button" class="filter" aria-pressed="false" data-filter="phone">С телефоном</button>
+          <button type="button" class="filter" aria-pressed="false" data-filter="price">С ценой</button>
+          <button type="button" class="filter" aria-pressed="false" data-filter="min_order">С мин. заказом</button>
+          <button type="button" class="filter" aria-pressed="false" data-filter="certificates">С документами</button>
+        </div>
+        <div class="selects">
+          <label class="select"><span class="sr-only">Статус</span>
+            <select id="status-filter">
+              <option value="">Все статусы</option>
+              <option value="new">Новый</option>
+              <option value="contacted">Написал</option>
+              <option value="interested">Интересен</option>
+              <option value="rejected">Отказ</option>
+            </select>
+          </label>
+          <label class="select"><span class="sr-only">Сортировка</span>
+            <select id="sort">
+              <option value="score">По оценке</option>
+              <option value="name">По названию</option>
+              <option value="status">По статусу</option>
+            </select>
+          </label>
         </div>
       </div>
 
       <div id="cards" class="cards"></div>
       <div id="table-wrap" class="table-scroll" hidden></div>
       <div class="empty" id="empty" hidden>
-        <img src="/static/img/empty-320.webp" width="160" height="160" alt="" loading="lazy">
-        <p id="empty-text">Под эти фильтры никто не подходит. Снимите часть галочек.</p>
+        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+        <p id="empty-text">Под эти фильтры никто не подходит. Снимите часть фильтров.</p>
       </div>
     </section>
 
-    <section class="block" id="history-block" hidden aria-labelledby="history-title">
-      <h2 class="section-title" id="history-title">Готовые поиски</h2>
-      <p class="muted section-lead">Открываются сразу и не тратят лимит. Повторный поиск того же товара в том же городе тоже берётся отсюда.</p>
+    <section class="wrap block" id="history-block" hidden aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title">Готовые поиски</h2>
+        <p class="muted">Открываются сразу и не тратят лимит. Повтор того же запроса тоже берётся отсюда.</p>
+      </div>
       <ul class="history" id="history"></ul>
     </section>
 
-    <section class="block" aria-labelledby="how-title">
-      <h2 class="section-title" id="how-title">Как это работает</h2>
+    <section class="wrap block" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">Как это работает</h2>
+        <p class="muted">Модель читает сайты, а код проверяет факты и считает баллы. Поэтому в карточку не попадает выдуманный телефон.</p>
+      </div>
       <ol class="steps">
-        <li><span class="step-no">1</span><h3>Поиск</h3>
-          <p>Модель GPT-5.5 ищет в интернете поставщиков товара в вашем городе: сайты производителей и оптовиков, отраслевые каталоги. Маркетплейсы и розница отсекаются.</p></li>
-        <li><span class="step-no">2</span><h3>Сбор с сайтов</h3>
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><h3>Поиск</h3>
+          <p>GPT-5.5 ищет поставщиков товара в вашем городе: сайты производителей и оптовиков, отраслевые каталоги. Маркетплейсы и розница отсекаются.</p></li>
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span><h3>Сбор с сайтов</h3>
           <p>Сервис сам открывает сайт каждого поставщика: страницу товара, контакты и условия доставки.</p></li>
-        <li><span class="step-no">3</span><h3>Проверка</h3>
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><h3>Проверка</h3>
           <p>Модель заполняет карточку, а код сверяет каждый телефон, почту и цитату с текстом сайта. Чего на сайте нет, то в карточку не попадает.</p></li>
-        <li><span class="step-no">4</span><h3>Решение</h3>
+        <li><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Решение</h3>
           <p>Оценка от 0 до 100 с объяснением каждого балла. Дальше статусы с заметками, черновик письма и Excel.</p></li>
       </ol>
     </section>
 
-    <section class="block" aria-labelledby="score-title">
-      <h2 class="section-title" id="score-title">Из чего складывается оценка</h2>
+    <section class="wrap block" aria-labelledby="score-title">
+      <div class="section-head">
+        <h2 id="score-title">Из чего складывается оценка</h2>
+        <p class="muted">Правила одинаковые для всех: модель только читает сайт, баллы считает код.</p>
+      </div>
       <div class="score-grid">
         <table class="grid-table">
-          <thead><tr><th>Что проверяем</th><th>Баллы</th></tr></thead>
+          <thead><tr><th>Что проверяем</th><th class="num">Баллы</th></tr></thead>
           <tbody>
-            <tr><td>Продаёт именно этот товар (похожий товар той же группы - 15)</td><td class="num">30</td></tr>
-            <tr><td>Находится в вашем регионе (возит туда - 16, не сказано - 6)</td><td class="num">20</td></tr>
-            <tr><td>Производитель, дистрибьютор или оптовая компания</td><td class="num">10</td></tr>
-            <tr><td>Телефон найден на сайте</td><td class="num">10</td></tr>
-            <tr><td>Почта найдена на сайте</td><td class="num">5</td></tr>
-            <tr><td>Цена на сайте</td><td class="num">8</td></tr>
-            <tr><td>Минимальный заказ</td><td class="num">6</td></tr>
-            <tr><td>Условия доставки</td><td class="num">6</td></tr>
-            <tr><td>Документы на товар: декларации, Меркурий и подобные</td><td class="num">5</td></tr>
+            <tr><td>Продаёт именно этот товар (похожий товар той же группы - 15)</td><td class="num mono">30</td></tr>
+            <tr><td>Находится в вашем регионе (возит туда - 16, не сказано - 6)</td><td class="num mono">20</td></tr>
+            <tr><td>Производитель, дистрибьютор или оптовая компания</td><td class="num mono">10</td></tr>
+            <tr><td>Телефон найден на сайте</td><td class="num mono">10</td></tr>
+            <tr><td>Почта найдена на сайте</td><td class="num mono">5</td></tr>
+            <tr><td>Цена на сайте</td><td class="num mono">8</td></tr>
+            <tr><td>Минимальный заказ</td><td class="num mono">6</td></tr>
+            <tr><td>Условия доставки</td><td class="num mono">6</td></tr>
+            <tr><td>Документы на товар: декларации, Меркурий и подобные</td><td class="num mono">5</td></tr>
           </tbody>
         </table>
-        <div class="score-note">
-          <p><b>Связаться первым</b> - три лучших поставщика с оценкой от 60.</p>
-          <p><b>Запасной вариант</b> - оценка от 45.</p>
-          <p><b>Проверить вручную</b> - мало данных на сайте или сайт не открылся.</p>
-          <p class="muted">Правила одинаковые для всех и не зависят от мнения модели: модель только читает сайт, баллы считает код.</p>
-        </div>
+        <ul class="verdict-list">
+          <li><span class="verdict first">Звонить первым</span><p>Три лучших поставщика с оценкой от 60.</p></li>
+          <li><span class="verdict backup">Запасной вариант</span><p>Оценка от 45.</p></li>
+          <li><span class="verdict weak">Проверить вручную</span><p>Мало данных на сайте или сайт не открылся.</p></li>
+        </ul>
       </div>
     </section>
   </main>
@@ -195,6 +256,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>
