@@ -29,8 +29,8 @@ Rules:
 - If a fact is not on the pages, leave value, quote empty and page 0. Never guess, and never put
   "not specified" or a general phrase into a value: a value is a concrete fact or it is empty.
 - min_order: minimum order amount or volume.
-- price: one example price for the requested product: the item name, its size or pack, the price and unit,
-  for example "Моцарелла 45%, брус 2,5 кг - 640 ₽/кг".
+- price: one example price for the requested product itself (not for other goods of the company): the item
+  name, its size or pack, the price and unit, for example "Моцарелла 45%, брус 2,5 кг - 640 ₽/кг".
 - certificates: only named documents or systems: declarations of conformity, certificates, veterinary
   documents, HACCP, ISO, ФГИС Меркурий, Честный знак, halal and similar. Words like "quality" or
   "meets standards" without a named document do not count.
