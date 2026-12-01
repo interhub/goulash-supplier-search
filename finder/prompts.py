@@ -28,11 +28,14 @@ Rules:
   3 emails, most useful first. Skip HR, accounting, press, complaints and other cities' branches.
 - If a fact is not on the pages, leave value, quote empty and page 0. Never guess, and never put
   "not specified" or a general phrase into a value: a value is a concrete fact or it is empty.
-- min_order: minimum order amount or volume. price: an example price for the requested product with unit.
+- min_order: minimum order amount or volume.
+- price: one example price for the requested product: the item name, its size or pack, the price and unit,
+  for example "Моцарелла 45%, брус 2,5 кг - 640 ₽/кг".
 - certificates: only named documents or systems: declarations of conformity, certificates, veterinary
   documents, HACCP, ISO, ФГИС Меркурий, Честный знак, halal and similar. Words like "quality" or
   "meets standards" without a named document do not count.
-- delivery: delivery terms (zones, schedule, free delivery threshold, pickup).
+- delivery: concrete delivery terms (zones, schedule, cost, free delivery threshold, pickup). The mere
+  existence of a delivery page is not a term.
 - is_supplier_page: true if the pages belong to one specific company that sells goods. False for a list of
   many companies, an article, a marketplace search page or an empty page.
 - category_fit: exact if the company sells the requested product itself, related if only a close product
